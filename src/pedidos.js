@@ -34,13 +34,20 @@ export function criarPedido(cliente, tipoCliente, itens, cupom, expresso) {
   for (let i = 0; i < itens.length; i++) {
     total = total + itens[i].preco * itens[i].quantidade;
   }
-  if (tipoCliente === 'premium') total = total - total * 0.10;
-  if (cupom === 'BLACK20') total = total - total * 0.20;
+  // R4: descontos nao sao cumulativos; prevalece o maior aplicavel.
+  let percentualDesconto = 0;
+  if (tipoCliente === 'premium') percentualDesconto = Math.max(percentualDesconto, 0.10);
+  if (cupom === 'BLACK20') percentualDesconto = Math.max(percentualDesconto, 0.20);
+  total = total - total * percentualDesconto;
   if (expresso) total = total + 25;
   else total = total + 10;
 
+  // R6: arredonda para centavos corrigindo o residuo de ponto flutuante
+  // (ex.: 14.005 e representado como 14.004999...; toFixed(2) daria 14.00).
+  const totalArredondado = Math.round(Number((total * 100).toFixed(8))) / 100;
+
   const pedido = { cliente, tipoCliente, itens, cupom,
-    expresso, total: Number(total.toFixed(2)) };
+    expresso, total: totalArredondado };
   pedidos.push(pedido);
   return { sucesso: true, total: pedido.total };
 }

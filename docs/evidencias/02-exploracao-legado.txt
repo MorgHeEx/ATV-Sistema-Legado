@@ -1,0 +1,11 @@
+$ node scripts/explorar-legado.js
+Pedido vazio: {"sucesso":true,"total":10}
+Preco negativo: {"sucesso":true,"total":-40}
+Quantidade zero: {"sucesso":true,"total":10}
+Preco como texto: {"sucesso":true,"total":110}
+Itens nulo: EXCECAO TypeError: Cannot read properties of null (reading 'length')
+Premium + BLACK20 (subtotal 100): {"sucesso":true,"total":82}
+Arredondamento 1.005 x 1: {"sucesso":true,"total":11}
+Expresso como texto "nao": {"sucesso":true,"total":35}
+Pedidos registrados apos os cenarios: 7
+Apos push externo na lista retornada: 8

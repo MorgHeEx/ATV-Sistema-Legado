@@ -1,0 +1,15 @@
+$ npm test
+
+> quickorder-pedidos@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /home/user/ATV-Manuten-o-de-Sistema-Legado
+
+ ✓ tests/pedidos.test.js (4 tests) 2ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  01:24:22
+   Duration  206ms (transform 39ms, setup 0ms, collect 19ms, tests 2ms, environment 0ms, prepare 51ms)
+

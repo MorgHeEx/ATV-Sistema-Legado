@@ -1,0 +1,282 @@
+$ npm test
+
+> quickorder-pedidos@1.0.0 test
+> vitest run
+
+
+ RUN  v2.1.9 /home/user/ATV-Manuten-o-de-Sistema-Legado
+
+ ✓ tests/caracterizacao.test.js (6 tests) 4ms
+ ❯ tests/regras-de-negocio.test.js (18 tests | 17 failed) 32ms
+   × R4: cupom BLACK20 e descontos nao cumulativos > [DEFEITO] premium com BLACK20 aplica somente o maior desconto (20%): 170 8ms
+     → expected 154 to be 170 // Object.is equality
+   × R1 e R7: pedido sem itens > [DEFEITO] pedido vazio gera erro claro 3ms
+     → expected [Function] to throw an error
+   × R1 e R7: pedido sem itens > [DEFEITO] pedido vazio nao e registrado 2ms
+     → expected [ { cliente: 'Ana', …(5) } ] to have a length of +0 but got 1
+   × R1 e R7: pedido sem itens > [DEFEITO] lista de itens ausente gera erro de dominio, nao TypeError 3ms
+     → expected [Function] to throw error including 'O pedido deve possuir pelo menos um i…' but got 'Cannot read properties of null (readi…'
+   × R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] preco zero e rejeitado com erro claro e nada e registrado 1ms
+     → expected [Function] to throw an error
+   × R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] preco negativo e rejeitado com erro claro e nada e registrado 1ms
+     → expected [Function] to throw an error
+   × R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] preco nao numerico e rejeitado com erro claro e nada e registrado 1ms
+     → expected [Function] to throw an error
+   × R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] quantidade zero e rejeitado com erro claro e nada e registrado 1ms
+     → expected [Function] to throw an error
+   × R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] quantidade negativa e rejeitado com erro claro e nada e registrado 1ms
+     → expected [Function] to throw an error
+   × R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] quantidade fracionada e rejeitado com erro claro e nada e registrado 1ms
+     → expected [Function] to throw an error
+   × R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] a mensagem indica qual item esta invalido 1ms
+     → expected [Function] to throw an error
+   × R5 e R7: modalidade de entrega e tipo de cliente > [DEFEITO] indicador de entrega expressa que nao e booleano e rejeitado 6ms
+     → expected [Function] to throw an error
+   × R5 e R7: modalidade de entrega e tipo de cliente > [DEFEITO] tipo de cliente desconhecido e rejeitado 1ms
+     → expected [Function] to throw an error
+   × R5 e R7: modalidade de entrega e tipo de cliente > [DEFEITO] cliente sem nome e rejeitado 0ms
+     → expected [Function] to throw an error
+   × R6: arredondamento monetario > [DEFEITO] meio centavo e arredondado para cima: premium com item de 4,45 = 14,01 0ms
+     → expected 14 to be 14.01 // Object.is equality
+   × Estado: isolamento do registro de pedidos > [DEFEITO] alterar a lista retornada nao altera os pedidos registrados 1ms
+     → expected [ { cliente: 'Ana', …(5) }, …(1) ] to have a length of 1 but got 2
+   × Estado: isolamento do registro de pedidos > [DEFEITO] alterar os itens apos criar o pedido nao altera o pedido registrado 0ms
+     → expected 1 to be 100 // Object.is equality
+
+------ Failed Tests 17 -------
+
+ FAIL  tests/regras-de-negocio.test.js > R4: cupom BLACK20 e descontos nao cumulativos > [DEFEITO] premium com BLACK20 aplica somente o maior desconto (20%): 170
+AssertionError: expected 154 to be 170 // Object.is equality
+
+- Expected
++ Received
+
+- 170
++ 154
+
+ ❯ tests/regras-de-negocio.test.js:24:29
+     22|     const resultado = criarPedido('Bruno', 'premium', [itemValido], 'B…
+     23| 
+     24|     expect(resultado.total).toBe(170);
+       |                             ^
+     25|   });
+     26| });
+
+-----------------------[1/17]-
+
+ FAIL  tests/regras-de-negocio.test.js > R1 e R7: pedido sem itens > [DEFEITO] pedido vazio gera erro claro
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ tests/regras-de-negocio.test.js:31:8
+     29|   it('[DEFEITO] pedido vazio gera erro claro', () => {
+     30|     expect(() => criarPedido('Ana', 'comum', [], null, false))
+     31|       .toThrow('O pedido deve possuir pelo menos um item.');
+       |        ^
+     32|   });
+     33| 
+
+-----------------------[2/17]-
+
+ FAIL  tests/regras-de-negocio.test.js > R1 e R7: pedido sem itens > [DEFEITO] pedido vazio nao e registrado
+AssertionError: expected [ { cliente: 'Ana', …(5) } ] to have a length of +0 but got 1
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ tests/regras-de-negocio.test.js:41:29
+     39|     }
+     40| 
+     41|     expect(listarPedidos()).toHaveLength(0);
+       |                             ^
+     42|   });
+     43| 
+
+-----------------------[3/17]-
+
+ FAIL  tests/regras-de-negocio.test.js > R1 e R7: pedido sem itens > [DEFEITO] lista de itens ausente gera erro de dominio, nao TypeError
+AssertionError: expected [Function] to throw error including 'O pedido deve possuir pelo menos um i…' but got 'Cannot read properties of null (readi…'
+
+Expected: "O pedido deve possuir pelo menos um item."
+Received: "Cannot read properties of null (reading 'length')"
+
+ ❯ tests/regras-de-negocio.test.js:46:8
+     44|   it('[DEFEITO] lista de itens ausente gera erro de dominio, nao TypeE…
+     45|     expect(() => criarPedido('Ana', 'comum', null, null, false))
+     46|       .toThrow('O pedido deve possuir pelo menos um item.');
+       |        ^
+     47|   });
+     48| });
+
+-----------------------[4/17]-
+
+ FAIL  tests/regras-de-negocio.test.js > R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] preco zero e rejeitado com erro claro e nada e registrado
+ FAIL  tests/regras-de-negocio.test.js > R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] preco negativo e rejeitado com erro claro e nada e registrado
+ FAIL  tests/regras-de-negocio.test.js > R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] preco nao numerico e rejeitado com erro claro e nada e registrado
+ FAIL  tests/regras-de-negocio.test.js > R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] quantidade zero e rejeitado com erro claro e nada e registrado
+ FAIL  tests/regras-de-negocio.test.js > R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] quantidade negativa e rejeitado com erro claro e nada e registrado
+ FAIL  tests/regras-de-negocio.test.js > R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] quantidade fracionada e rejeitado com erro claro e nada e registrado
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ tests/regras-de-negocio.test.js:59:80
+     57|     ['quantidade fracionada', { preco: 50, quantidade: 1.5 }, /quantid…
+     58|   ])('[DEFEITO] %s e rejeitado com erro claro e nada e registrado', (_…
+     59|     expect(() => criarPedido('Ana', 'comum', [itemValido, item], null,…
+       |                                                                                ^
+     60|     expect(listarPedidos()).toHaveLength(0);
+     61|   });
+
+-----------------------[5/17]-
+
+ FAIL  tests/regras-de-negocio.test.js > R2 e R7: item com preco ou quantidade invalidos > [DEFEITO] a mensagem indica qual item esta invalido
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ tests/regras-de-negocio.test.js:65:8
+     63|   it('[DEFEITO] a mensagem indica qual item esta invalido', () => {
+     64|     expect(() => criarPedido('Ana', 'comum', [itemValido, { preco: -1,…
+     65|       .toThrow('Item 2: preço deve ser um número maior que zero.');
+       |        ^
+     66|   });
+     67| });
+
+-----------------------[6/17]-
+
+ FAIL  tests/regras-de-negocio.test.js > R5 e R7: modalidade de entrega e tipo de cliente > [DEFEITO] indicador de entrega expressa que nao e booleano e rejeitado
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ tests/regras-de-negocio.test.js:71:74
+     69| describe('R5 e R7: modalidade de entrega e tipo de cliente', () => {
+     70|   it('[DEFEITO] indicador de entrega expressa que nao e booleano e rej…
+     71|     expect(() => criarPedido('Ana', 'comum', [itemValido], null, 'nao'…
+       |                                                                          ^
+     72|   });
+     73| 
+
+-----------------------[7/17]-
+
+ FAIL  tests/regras-de-negocio.test.js > R5 e R7: modalidade de entrega e tipo de cliente > [DEFEITO] tipo de cliente desconhecido e rejeitado
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ tests/regras-de-negocio.test.js:75:72
+     73| 
+     74|   it('[DEFEITO] tipo de cliente desconhecido e rejeitado', () => {
+     75|     expect(() => criarPedido('Ana', 'vip', [itemValido], null, false))…
+       |                                                                        ^
+     76|   });
+     77| 
+
+-----------------------[8/17]-
+
+ FAIL  tests/regras-de-negocio.test.js > R5 e R7: modalidade de entrega e tipo de cliente > [DEFEITO] cliente sem nome e rejeitado
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ tests/regras-de-negocio.test.js:79:71
+     77| 
+     78|   it('[DEFEITO] cliente sem nome e rejeitado', () => {
+     79|     expect(() => criarPedido('', 'comum', [itemValido], null, false)).…
+       |                                                                       ^
+     80|   });
+     81| });
+
+-----------------------[9/17]-
+
+ FAIL  tests/regras-de-negocio.test.js > R6: arredondamento monetario > [DEFEITO] meio centavo e arredondado para cima: premium com item de 4,45 = 14,01
+AssertionError: expected 14 to be 14.01 // Object.is equality
+
+- Expected
++ Received
+
+- 14.01
++ 14
+
+ ❯ tests/regras-de-negocio.test.js:88:29
+     86|     const resultado = criarPedido('Ana', 'premium', [{ preco: 4.45, qu…
+     87| 
+     88|     expect(resultado.total).toBe(14.01);
+       |                             ^
+     89|   });
+     90| });
+
+----------------------[10/17]-
+
+ FAIL  tests/regras-de-negocio.test.js > Estado: isolamento do registro de pedidos > [DEFEITO] alterar a lista retornada nao altera os pedidos registrados
+AssertionError: expected [ { cliente: 'Ana', …(5) }, …(1) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/regras-de-negocio.test.js:98:29
+     96|     listarPedidos().push({ cliente: 'intruso', total: 0 });
+     97| 
+     98|     expect(listarPedidos()).toHaveLength(1);
+       |                             ^
+     99|   });
+    100| 
+
+----------------------[11/17]-
+
+ FAIL  tests/regras-de-negocio.test.js > Estado: isolamento do registro de pedidos > [DEFEITO] alterar os itens apos criar o pedido nao altera o pedido registrado
+AssertionError: expected 1 to be 100 // Object.is equality
+
+- Expected
++ Received
+
+- 100
++ 1
+
+ ❯ tests/regras-de-negocio.test.js:107:47
+    105|     itens[0].preco = 1;
+    106| 
+    107|     expect(listarPedidos()[0].itens[0].preco).toBe(100);
+       |                                               ^
+    108|   });
+    109| });
+
+----------------------[12/17]-
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  17 failed | 7 passed (24)
+   Start at  01:25:54
+   Duration  267ms (transform 42ms, setup 0ms, collect 50ms, tests 36ms, environment 0ms, prepare 100ms)
+

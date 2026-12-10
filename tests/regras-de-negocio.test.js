@@ -2,7 +2,7 @@
 // codigo legado). Os testes marcados com [DEFEITO] falham na versao original
 // e documentam o comportamento correto esperado apos a manutencao.
 import { describe, it, expect, beforeEach } from 'vitest';
-import { criarPedido, listarPedidos, limparPedidos } from '../src/pedidos.js';
+import { criarPedido, listarPedidos, limparPedidos, ErroValidacaoPedido } from '../src/pedidos.js';
 
 const itemValido = { preco: 100, quantidade: 2 }; // subtotal 200
 
@@ -39,6 +39,10 @@ describe('R1 e R7: pedido sem itens', () => {
     }
 
     expect(listarPedidos()).toHaveLength(0);
+  });
+
+  it('[DEFEITO] o erro de validacao tem tipo proprio, distinguivel de falhas tecnicas', () => {
+    expect(() => criarPedido('Ana', 'comum', [], null, false)).toThrow(ErroValidacaoPedido);
   });
 
   it('[DEFEITO] lista de itens ausente gera erro de dominio, nao TypeError', () => {

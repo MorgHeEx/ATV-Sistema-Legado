@@ -1,20 +1,23 @@
-import { validarPedido, ErroValidacaoPedido } from './validacao.js';
-import { calcularTotalPedido } from './calculo.js';
+// Fachada publica do modulo. Mantem as mesmas funcoes e assinaturas do
+// legado (criarPedido, listarPedidos, limparPedidos) para nao quebrar quem
+// ja usa o modulo; internamente delega ao servico com um repositorio padrao.
+import { criarServicoPedidos } from './servicoPedidos.js';
+import { criarRepositorioPedidos } from './repositorioPedidos.js';
 
-export { ErroValidacaoPedido };
+export { ErroValidacaoPedido } from './validacao.js';
+export { criarServicoPedidos } from './servicoPedidos.js';
+export { criarRepositorioPedidos } from './repositorioPedidos.js';
 
-const pedidos = [];
+const servicoPadrao = criarServicoPedidos(criarRepositorioPedidos());
 
 export function criarPedido(cliente, tipoCliente, itens, cupom, expresso) {
-  const dados = { cliente, tipoCliente, itens, cupom, expresso };
-
-  validarPedido(dados);
-  const { total } = calcularTotalPedido(dados);
-
-  const pedido = { ...dados, total };
-  pedidos.push(pedido);
-  return { sucesso: true, total: pedido.total };
+  return servicoPadrao.criarPedido(cliente, tipoCliente, itens, cupom, expresso);
 }
 
-export function listarPedidos() { return pedidos; }
-export function limparPedidos() { pedidos.length = 0; }
+export function listarPedidos() {
+  return servicoPadrao.listarPedidos();
+}
+
+export function limparPedidos() {
+  servicoPadrao.limparPedidos();
+}

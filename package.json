@@ -1,0 +1,13 @@
+{
+  "name": "quickorder-pedidos",
+  "version": "1.0.0",
+  "description": "Modulo de calculo de pedidos da QuickOrder (sistema legado em manutencao)",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
+}

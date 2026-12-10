@@ -1,81 +1,38 @@
-// Testes unitarios das regras de calculo, isolados de validacao e registro.
-// Antes da refatoracao nao era possivel testar desconto ou frete sem criar
-// e gravar um pedido completo.
+// Testes unitarios da validacao (R1, R2, R7), isolados do calculo e do registro.
 import { describe, it, expect } from 'vitest';
-import {
-  calcularSubtotal,
-  calcularPercentualDesconto,
-  calcularFrete,
-  arredondarMoeda,
-  calcularTotalPedido,
-} from '../src/calculo.js';
+import { validarPedido, ErroValidacaoPedido } from '../src/validacao.js';
 
-describe('calcularSubtotal', () => {
-  it('soma preco x quantidade de todos os itens', () => {
-    expect(calcularSubtotal([{ preco: 30, quantidade: 2 }, { preco: 15.5, quantidade: 1 }])).toBe(75.5);
+const pedidoValido = {
+  cliente: 'Ana',
+  tipoCliente: 'comum',
+  itens: [{ preco: 10, quantidade: 1 }],
+  cupom: null,
+  expresso: false,
+};
+
+describe('validarPedido', () => {
+  it('aceita um pedido valido sem lancar erro', () => {
+    expect(() => validarPedido(pedidoValido)).not.toThrow();
   });
-});
 
-describe('calcularPercentualDesconto (R3 e R4)', () => {
+  it('aceita expresso nao informado (frete padrao)', () => {
+    expect(() => validarPedido({ ...pedidoValido, expresso: undefined })).not.toThrow();
+  });
+
   it.each([
-    ['comum sem cupom', 'comum', null, 0],
-    ['premium sem cupom', 'premium', null, 0.10],
-    ['comum com BLACK20', 'comum', 'BLACK20', 0.20],
-    ['premium com BLACK20 usa so o maior', 'premium', 'BLACK20', 0.20],
-    ['cupom desconhecido nao concede desconto', 'comum', 'XYZ', 0],
-    ['premium com cupom desconhecido mantem 10%', 'premium', 'XYZ', 0.10],
-  ])('%s', (_, tipoCliente, cupom, esperado) => {
-    expect(calcularPercentualDesconto(tipoCliente, cupom)).toBe(esperado);
-  });
-});
+    ['cliente vazio', { cliente: '   ' }, 'Cliente deve ser informado.'],
+    ['tipo de cliente invalido', { tipoCliente: 'gold' }, 'Tipo de cliente inválido: "gold". Use "comum" ou "premium".'],
+    ['itens nao e lista', { itens: 'abc' }, 'O pedido deve possuir pelo menos um item.'],
+    ['lista vazia', { itens: [] }, 'O pedido deve possuir pelo menos um item.'],
+    ['item nulo', { itens: [null] }, 'Item 1: preço deve ser um número maior que zero.'],
+    ['preco infinito', { itens: [{ preco: Infinity, quantidade: 1 }] }, 'Item 1: preço deve ser um número maior que zero.'],
+    ['preco NaN', { itens: [{ preco: NaN, quantidade: 1 }] }, 'Item 1: preço deve ser um número maior que zero.'],
+    ['quantidade texto', { itens: [{ preco: 10, quantidade: '2' }] }, 'Item 1: quantidade deve ser um número inteiro maior que zero.'],
+    ['expresso texto', { expresso: 'sim' }, 'Indicador de entrega expressa deve ser booleano (true ou false).'],
+  ])('rejeita %s', (_, alteracao, mensagem) => {
+    const chamada = () => validarPedido({ ...pedidoValido, ...alteracao });
 
-describe('calcularFrete (R5)', () => {
-  it('frete padrao custa 10', () => {
-    expect(calcularFrete(false)).toBe(10);
-  });
-
-  it('frete padrao quando a modalidade nao e informada', () => {
-    expect(calcularFrete(undefined)).toBe(10);
-  });
-
-  it('frete expresso custa 25', () => {
-    expect(calcularFrete(true)).toBe(25);
-  });
-});
-
-describe('arredondarMoeda (R6)', () => {
-  it.each([
-    [109.999, 110],
-    [14.005, 14.01],
-    [4.45 * 0.9 + 10, 14.01],
-    [10.004, 10],
-    [19.045, 19.05],
-  ])('%d vira %d', (valor, esperado) => {
-    expect(arredondarMoeda(valor)).toBe(esperado);
-  });
-});
-
-describe('calcularTotalPedido', () => {
-  it('pedido comum valido: subtotal, frete padrao e total corretos', () => {
-    const resultado = calcularTotalPedido({
-      tipoCliente: 'comum',
-      itens: [{ preco: 50, quantidade: 2 }],
-      cupom: null,
-      expresso: false,
-    });
-
-    expect(resultado).toEqual({ subtotal: 100, percentualDesconto: 0, frete: 10, total: 110 });
-  });
-
-  it('o desconto incide sobre o subtotal, nao sobre o frete', () => {
-    const resultado = calcularTotalPedido({
-      tipoCliente: 'premium',
-      itens: [{ preco: 100, quantidade: 1 }],
-      cupom: 'BLACK20',
-      expresso: true,
-    });
-
-    // 100 - 20% = 80 + 25 de frete expresso = 105
-    expect(resultado).toEqual({ subtotal: 100, percentualDesconto: 0.20, frete: 25, total: 105 });
+    expect(chamada).toThrow(ErroValidacaoPedido);
+    expect(chamada).toThrow(mensagem);
   });
 });

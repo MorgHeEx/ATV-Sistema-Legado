@@ -6,7 +6,10 @@
   "scripts": {
     "test": "vitest run",
     "test:aleatorio": "vitest run --sequence.shuffle",
-    "test:watch": "vitest"
+    "test:legado": "vitest run --config vitest.legado.config.js",
+    "test:watch": "vitest",
+    "explorar-legado": "node scripts/explorar.js legado",
+    "explorar-atual": "node scripts/explorar.js atual"
   },
   "devDependencies": {
     "vitest": "^2.1.9"
